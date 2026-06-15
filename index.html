@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grafik ve Animasyon Final Testi</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 3px solid #34495e;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        .question-card {
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+        .question-text {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-label {
+            display: block;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .option-label:hover {
+            background: #f0f0f0;
+        }
+        .option-label input {
+            margin-right: 10px;
+        }
+        .feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 4px;
+            display: none;
+            font-weight: bold;
+        }
+        .correct-feedback {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .wrong-feedback {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .explanation {
+            margin-top: 8px;
+            font-weight: normal;
+            font-size: 0.95em;
+            color: #555;
+            border-top: 1px dashed #ccc;
+            padding-top: 8px;
+        }
+        .disabled {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+        .text-answer-btn {
+            background-color: #34495e;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .text-answer-btn:hover {
+            background-color: #2c3e50;
+        }
+        .text-answer-content {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-left: 5px solid #34495e;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Grafik ve Animasyon Final Test Sınavı</h1>
+
+    <div id="quiz"></div>
+</div>
+
+<script>
+const quizData = [
+    {
+        id: 1,
+        q: "Photoshop programında seçili alana ALT tuşu tıklandığında aşağıdakilerden hangisi gerçekleşir?",
+        options: { A: "kopyalama", B: "silme", C: "taşıma", D: "boyama" },
+        correct: "A",
+        exp: "Seçim araçları aktifken ya da taşıma modundayken ALT tuşuna basılı tutup sürüklemek, seçili alanı veya nesneyi hızlıca kopyalamaya yarar."
+    },
+    {
+        id: 2,
+        q: "Photoshop çalışmaları sırasında uygulamış olduğumuz son 50 işlem basamağını nereden görebiliriz?",
+        options: { A: "eylemler paneli", B: "katmanlar paneli", C: "geçmiş paneli", D: "hiçbiri" },
+        correct: "C",
+        exp: "Geçmiş (History) paneli, yaptığınız son işlem basamaklarını geriye dönük olarak listeler ve hataları geri almanızı sağlar."
+    },
+    {
+        id: 3,
+        q: "Photoshop dosyasını paylaşırken boyut küçültmek için hangi formatta kaydetmek gerekir?",
+        options: { A: "jpeg", B: "psd", C: "gif", D: "html" },
+        correct: "A",
+        exp: "JPEG formatı, pikselleri sıkıştırarak dosya boyutunu ciddi oranda düşürür ve paylaşım kolaylığı sağlar. PSD ise tüm katmanları sakladığı için yüksek boyutludur."
+    },
+    {
+        id: 4,
+        q: "Eylemler seçeneği hangi sekmede bulunur?",
+        options: { A: "seç", B: "görünüm", C: "pencere", D: "düzen" },
+        correct: "C",
+        exp: "Photoshop'ta tüm paneller ve arayüz pencereleri (Actions/Eylemler dahil) 'Pencere' (Window) menüsü altından açılıp kapatılır."
+    },
+    {
+        id: 5,
+        q: "Katmanın diğer adı nedir?",
+        options: { A: "pencere", B: "dosya", C: "layer", D: "görüntü" },
+        correct: "C",
+        exp: "İngilizce bir terim olan 'Layer', Photoshop Türkçe arayüzünde 'Katman' olarak karşılık bulur."
+    },
+    {
+        id: 6,
+        q: "Photoshop programında bozuk pikselleri düzeltmek için hangi seçim aracı kullanılmalıdır?",
+        options: { A: "yama aracı", B: "manyetik kement", C: "nokta düzeltme", D: "oval seçim" },
+        correct: "C",
+        exp: "Nokta Düzeltme Fırçası (Spot Healing Brush), görsel üzerindeki leke, sivilce veya bozuk pikselleri çevre dokuya uyumlu şekilde otomatik onarır."
+    },
+    {
+        id: 7,
+        q: "Aşağıdakilerden hangisi Photoshop programının dosya uzantısıdır?",
+        options: { A: "psd", B: "ppt", C: "fla", D: "eps" },
+        correct: "A",
+        exp: "Photoshop'un yerel ve orijinal katmanlı dosya formatı uzantısı .PSD (Photoshop Document) şeklindedir."
+    },
+    {
+        id: 8,
+        q: "Aşağıdakilerden hangisi doğrudur?",
+        options: { 
+            A: "Katmanlar değiştirilemez, silinemez.", 
+            B: "En üstte bulunan katman diğer katmanlara görünür.", 
+            C: "En alttaki Arka Plan katmanı silinemez.", 
+            D: "Katmanların sırası değiştirilemez." 
+        },
+        correct: "B",
+        exp: "Katman mantığında en üst sırada yer alan görsel öğe, altındaki katmanların üzerine binerek ekranda görünür hale gelir."
+    },
+    {
+        id: 9,
+        q: "Adobe Photoshop perspektif tuşu hangi bloktadır?",
+        options: { A: "dosya", B: "görüntü", C: "katman", D: "filtre" },
+        correct: "B",
+        exp: "Perspektif, kırpma veya boyutlandırma gibi geometrik ve pikselsel dönüşüm ayarları temel olarak Görüntü (Image) / Düzenle menüleriyle ilişkilidir. (Cevap anahtarına göre: B)"
+    },
+    {
+        id: 10,
+        q: "Adobe Photoshop'ta RGB ayarı hangi sekmededir?",
+        options: { A: "dosya", B: "düzen", C: "görüntü", D: "katman" },
+        correct: "C",
+        exp: "Renk modları (RGB, CMYK, Grayscale vb.) Görüntü -> Mod (Image -> Mode) sekmesi altından değiştirilir."
+    },
+    {
+        id: 11,
+        q: "Photoshop programında renk dengesi penceresinin kısa yolu nedir?",
+        options: { A: "ctrl + B", B: "ctrl + V", C: "ctrl + C", D: "ctrl + Z" },
+        correct: "A",
+        exp: "Color Balance (Renk Dengesi) ayar ekranını açan resmi kısayol kombinasyonu Ctrl + B tuşlarıdır."
+    },
+    {
+        id: 12,
+        q: "Photoshop programında seçime seçim eklemek için hangi tuş kullanılır?",
+        options: { A: "shift", B: "alt", C: "ctrl", D: "caps lock" },
+        correct: "A",
+        exp: "Herhangi bir seçim aracı devredeyken Shift tuşuna basılı tutmak mevcut seçili alana yeni pikseller eklemenizi sağlar."
+    },
+    {
+        id: 13,
+        q: "Tuval boyutu aşağıdakilerden hangisiyle değiştirilir?",
+        options: { A: "düzen", B: "görüntü", C: "pencere", D: "görünüm" },
+        correct: "B",
+        exp: "Canvas Size (Tuval Boyutu) ayarı, Görüntü (Image) menüsü altında yer alır."
+    },
+    {
+        id: 14,
+        q: "Aşağıdaki terimlerden hangisi ekrandaki bir noktayı ifade etmek için kullanılır?",
+        options: { A: "ctrl", B: "Piksel", C: "inç", D: "MHZ" },
+        correct: "B",
+        exp: "Piksel, dijital ekranlardaki görüntüleri oluşturan ve kontrol edilebilen en küçük kare şeklindeki renk noktacığıdır."
+    },
+    {
+        id: 15,
+        q: "Aynı anda birden fazla layer (katman) seçimi yapmak için hangi tuş kullanılır?",
+        options: { A: "Ctrl", B: "Ctrl + Space", C: "Shift", D: "Shift + Space" },
+        correct: "A",
+        exp: "Aralıklı veya bağımsız birden çok katmanı tek tek tıklayarak seçmek için Ctrl tuşu kullanılır. Blok halinde seçmek için ise Shift tercih edilir. (Cevap anahtarına göre: A)"
+    },
+    {
+        id: 16,
+        q: "Photoshop programında Transparanlık özelliği veren özellik aşağıdakilerden hangisidir?",
+        options: { A: "Mode", B: "Opacity", C: "Extract", D: "Liquify" },
+        correct: "B",
+        exp: "Opacity (Opaklık) değeri düşürüldükçe katmanın saydamlığı artar ve transparan bir görünüm elde edilir."
+    },
+    {
+        id: 17,
+        q: "Adobe Photoshop programında bir tasarımcı, arka planı tamamen kaldırmadan sadece belirli bölgeleri görünmez yapmak istiyor. Ancak bu işlemi geri alınabilir şekilde yapmak istiyor. Bu durumda hangi yöntemi kullanmalıdır?",
+        options: { A: "Eraser Tool kullanmak", B: "Layer Mask kullanmak", C: "Crop Tool kullanmak", D: "Flatten Image yapmak" },
+        correct: "B",
+        exp: "Katman Maskesi (Layer Mask), pikselleri kalıcı olarak silmeden, siyah ve beyaz renklerle maskeleyerek tahribatsız (non-destructive) gizleme sağlar."
+    },
+    {
+        id: 18,
+        q: "Photoshop programında Tools (Araçlar paleti) nereden aktif pasif edilir?",
+        options: { A: "Seçme", B: "Pencere", C: "Görüntü", D: "Katman" },
+        correct: "B",
+        exp: "Araç kutusu da dahil olmak üzere görünürdeki tüm işlevsel paletler 'Pencere' (Window) sekmesinden yönetilir."
+    },
+    {
+        id: 19,
+        q: "Photoshop yazılımının kullanım amacı ile ilgili aşağıdaki ifadelerden hangisi doğrudur?",
+        options: { 
+            A: "Photoshop ile 3D animasyon hazırlanabilir", 
+            B: "Photoshop ile çok sayfalı dergi tasarımı yapılır", 
+            C: "Photosop ile web sitesi tasarımı, yayınlaması ve yönetimi yapılır", 
+            D: "Photoshop ile dijital kolaj, manipülasyon ve rötuş işlemleri yapılabilir." 
+        },
+        correct: "D",
+        exp: "Photoshop piksel tabanlı bir fotoğraf işleme programıdır; dijital manipülasyon, kolaj ve foto rötuş en temel varoluş amaçlarındandır."
+    },
+    {
+        id: 20,
+        q: "Bir resim dosyasının boyutlarını değiştirmek için ne yaparız?",
+        options: { A: "Görüntü / Yazdırma boyutu", B: "Görüntü / Tuval Boyutu", C: "Görüntü / Görüntü boyutu", D: "Dosya / Sayfa düzeni" },
+        correct: "C",
+        exp: "Resmin pikselsel ölçeğini değiştirmek için Görüntü -> Görüntü Boyutu (Image -> Image Size) komutu çalıştırılır."
+    },
+    {
+        id: 21,
+        q: "Aşağıdaki araçlardan hangisi Adobe Photoshop programında aktif çalışma alanı üzerinde boyama işlemi gerçekleştirir gibi, üzerinden geçilen alanları çalışmanın ilk haline döndürmemizi sağlar?",
+        options: { A: "History Brush Tool (Tarih Fırça Aracı)", B: "Spot Healing Brush (Nokta Düzeltme Aracı)", C: "Clone Stamp Tool (Klon Damga Aracı)", D: "Blur Tool (Bulanıklaştırma Aracı)" },
+        correct: "A",
+        exp: "History Brush Tool, fırçayla üzerinden geçtiğiniz bölgeleri geçmiş panelindeki belirli bir işlem durumuna (varsayılan olarak ilk haline) geri döndürür."
+    },
+    {
+        id: 22,
+        q: "Layers (Katmanlar) penceresindeki göz şeklindeki ikon neyi ifade eder?",
+        options: { A: "Fotoğraftaki kırmızı göz efektini siler", B: "Katmanın görünürlüğünü sağlar", C: "Katmanın hatlarının sertleşmesini sağlar", D: "Katmanın büyütülmesini sağlar" },
+        correct: "B",
+        exp: "Katman panelinin solundaki göz ikonu, o katmanın çalışma alanında görünmesini sağlar veya gizler."
+    },
+    {
+        id: 23,
+        q: "Bir defa ekranda görüntülenebilen pixel sayısına ne denir?",
+        options: { A: "Çözünürlük", B: "Rezolasyon", C: "Dot Aralığı", D: "LPI (Line Per Inch)" },
+        correct: "B",
+        exp: "Ekrandaki piksel yoğunluğu ve tarama sıklığı genel olarak Rezolasyon/Çözünürlük kavramlarıyla karşılanır. (Cevap anahtarına göre: B)"
+    },
+    {
+        id: 24,
+        q: "Menü seçeneklerini kullanarak yeni bir katman nasıl eklenir?",
+        options: { A: "Layers / Duplicate Layer", B: "Edit / Copy", C: "Layers / New Layer", D: "Windows / Layers" },
+        correct: "C",
+        exp: "Katmanlar üst menüsünden sırasıyla Layer -> New -> Layer adımları takip edilerek boş bir katman açılır."
+    },
+    {
+        id: 25,
+        q: "Siyah beyaz resmin renkli bir resme dönüştürmenin ilk aşaması aşağıdakilerden hangisinde doğru verilmiştir?",
+        options: { A: "İmage-Trim özelliği verilerek", B: "View Gamut warning özelliği uygulanarak", C: "İmage-Adjusment-Hue Saturation özelliği uygulanarak", D: "İmage-Mode-RGB veya CMYK Mode seçeneklerinden biri seçilerek" },
+        correct: "D",
+        exp: "Grayscale (Gri Tonlamalı) bir resme renk pigmenti ekleyebilmek için öncelikle modunun renk destekleyen RGB veya CMYK moduna çekilmesi zorunludur."
+    },
+    {
+        id: 26,
+        q: "Aşağıdakilerden hangisi Photoshop programıyla ilgili değildir?",
+        options: { A: "Resimleri birleştirmeyi sağlayan bir programdır", B: "PSD, JPEG, PNG gibi formatlarda kayıt yapan bir programdır", C: "Üzerinde hesaplama yapılabilen bir programdır", D: "Katmanlardan oluşan resimleri düzenlemek için kullanılan bir programdır" },
+        correct: "C",
+        exp: "Photoshop bir grafik editörüdür; matematiksel tablolar oluşturup hesaplamalar yapmak Excel gibi e-tablo yazılımlarının görevidir."
+    },
+    {
+        id: 27,
+        q: "Aşağıdakilerden hangisi Photoshop programındaki Horizontal Type Tool'un görevidir?",
+        options: { A: "Resme çerçeve eklemeyi sağlar", B: "Çalışmaya katman olarak yazı yazmayı sağlar", C: "Resmi ters çevirir", D: "Seçim yapmayı sağlar" },
+        correct: "B",
+        exp: "Horizontal Type Tool (Yatay Yazım Aracı), çalışma yüzeyine yatay doğrultuda metin/yazı eklemek için kullanılır."
+    },
+    {
+        id: 28,
+        q: "Photoshop'ta tasarım ve görsel düzenleme çalışmalarında kullanılan araçların toplu bir şekilde konumlandığı palet aşağıdakilerden hangisidir?",
+        options: { A: "Channels Panel (Kanallar Paneli)", B: "Options Bar (Opsiyonlar Çubuğu)", C: "Tool Box (Araçlar Kutusu)", D: "Layers Panel (Katmanlar Paneli)" },
+        correct: "C",
+        exp: "Kırpma, seçme, boyama fırçaları gibi ana tasarım materyallerinin topluca dikey durduğu yere Tool Box (Araçlar Kutusu/Paleti) denir."
+    },
+    {
+        id: 29,
+        q: "Aşağıdakilerden hangisi bir görsel iletişim amaçlı bir grafik tasarım ürünü değildir?",
+        options: { A: "Ambalaj", B: "Sosyal medya paylaşımı", C: "Basın ilanı", D: "HTML Kodu" },
+        correct: "D",
+        exp: "HTML, web sayfalarının iskeletini kuran bir programlama/metin işaretleme dilidir; başlı başına bir görsel grafik tasarım ürünü değildir."
+    },
+    {
+        id: 30,
+        q: "Photoshop yazılımının varsayılan arayüzünde aşağıdakilerden hangisi görünür halde bulunmaz?",
+        options: { A: "Opsiyonlar çubuğu", B: "Paths paneli", C: "Programda açık belgelerin sekmeleri", D: "Menü çubuğu" },
+        correct: "B",
+        exp: "Paths (Yollar) paneli varsayılan düzende direkt açık gelmez, genellikle Layers panelinin arkasında gizlidir veya Pencere menüsünden açılır."
+    },
+    {
+        id: 31,
+        q: "Serbest dönüşüm yapabilmek için kullanılan kısayol tuşu hangisidir?",
+        options: { A: "Ctrl + A", B: "Ctrl + F", C: "Ctrl + T", D: "Ctrl + X" },
+        correct: "C",
+        exp: "Free Transform (Serbest Dönüştürme) modu Ctrl + T kombinasyonu ile tetiklenir ve nesneyi boyutlandırmaya yarar."
+    },
+    {
+        id: 32,
+        q: "Kopyalama yoluyla yeni bir katman oluşturmak için kullanılan kısayol tuşu hangisidir?",
+        options: { A: "Ctrl + C", B: "Ctrl + J", C: "Ctrl + N", D: "Ctrl + L" },
+        correct: "B",
+        exp: "Seçili olan alanı ya da katmanı direkt kopyalayarak yeni bir üst katmana fırlatmak için Ctrl + J (Layer via Copy) kullanılır."
+    },
+    {
+        id: 33,
+        q: "Yeni bir katman oluşturmak için kullanılan kısayol tuşu hangisidir?",
+        options: { A: "Ctrl + Shift + C", B: "Ctrl + Shift + J", C: "Ctrl + Shift + N", D: "Ctrl + Shift + L" },
+        correct: "C",
+        exp: "Photoshop'ta sıfırdan temiz, boş bir katman oluşturma panelini çağıran kısayol Ctrl + Shift + N'dir."
+    },
+    {
+        id: 34,
+        q: "Camera Raw Filtresi penceresini açmak için kullanılan kısayol tuşu hangisidir?",
+        options: { A: "Ctrl + Shift + A", B: "Ctrl + Shift + B", C: "Ctrl + Shift + C", D: "Ctrl + Shift + D" },
+        correct: "A",
+        exp: "Gelişmiş ışık ve renk manipülasyonu sağlayan Camera Raw Filter ekranı Ctrl + Shift + A ile açılır."
+    },
+    {
+        id: 35,
+        q: "Lasso Tool (Kement Aracı) kısayol tuşu hangisidir?",
+        options: { A: "K", B: "L", C: "M", D: "N" },
+        correct: "B",
+        exp: "Lasso Tool kelimesinin baş harfi olan 'L' tuşu, kement aracının kısayoludur."
+    },
+    {
+        id: 36,
+        q: "Kontrast (Contrast) ne demektir?",
+        options: { A: "Resimdeki açık ve koyu renk farkı", B: "Resimdeki bulanık ve keskin renk farkı", C: "Resimdeki siyah ve beyaz renk oranı", D: "Resimdeki ışık oranı" },
+        correct: "A",
+        exp: "Kontrast, bir görseldeki en parlak alanlar ile en karanlık alanlar arasındaki ton ve renk karşıtlığı farkıdır."
+    },
+    {
+        id: 37,
+        q: "Çayırda yayılan bir geyiğin aynısını klonlama yöntemi aşağıdakilerden hangisidir?",
+        options: { 
+            A: "Tools Araç paletindeki Healing Brush Tool aracını Alt tuşu ile kullanarak", 
+            B: "Tools Araç paletindeki Clone Stamp aracını Shift tuşu ile kullanarak", 
+            C: "Tools Araç paletindeki Brush Tool aracını Alt tuşu ile kullanarak", 
+            D: "Tools Araç paletindeki Clone Stamp aracını Alt tuşu ile kullanarak" 
+        },
+        correct: "D",
+        exp: "Klonlama işlemi için Clone Stamp Tool seçilir, ardından ALT tuşuna basılarak geyikten doku örneği alınır ve istenen yere boyanır."
+    },
+    {
+        id: 38,
+        q: "Photoshop programında yapmak istediğimiz iş gerçekleşemiyorsa aşağıdaki nedenlerden hangisi bunun nedeni olamaz?",
+        options: { 
+            A: "Yanlış katmanda (Layer) çalışmak.", 
+            B: "Yanlış araç (Tool) ile çalışmak.", 
+            C: "Hızlı seçim (Quick Selection) modunda çalışmak", 
+            D: "Çalışmanın sadece bir katmandan oluşması" 
+        },
+        correct: "D",
+        exp: "Çalışmanın tek katmandan ibaret olması Photoshop işlemlerinin engellenmesine yapısal bir sebep oluşturmaz; tek katmanda da her işlem yapılabilir."
+    },
+    {
+        id: 39,
+        q: "Background Color nedir?",
+        options: { A: "Ön alan rengidir", B: "Arka plan rengidir", C: "Yazı tipi rengidir", D: "Aktif katmanın rengidir" },
+        correct: "B",
+        exp: "Background, kelime anlamı olarak 'Arka Plan' demektir. Dolayısıyla Arka plan rengini temsil eder."
+    },
+    {
+        id: 40,
+        q: "Photoshop'da iki resim katmanını geçiş yaparak birleştirmek için hangi araç kullanılır?",
+        options: { A: "Clone Stamp Tool", B: "Blur Tool", C: "Gradient Tool", D: "Patch Tool" },
+        correct: "C",
+        exp: "Gradient Tool (Degrade), renkten renge veya renkten şeffaflığa yumuşak geçiş sağladığı için iki katmanı eriterek birleştirmede kullanılır."
+    },
+    {
+        id: 41,
+        q: "Aşağıdakilerden hangisi katman yönteminin özelliğidir?",
+        options: { 
+            A: "Bir görüntünün ya da yazının seçilmiş bir kısmının çıkartıp panoya kopyalamayı sağlayan bir yöntemdir", 
+            B: "Nesnelerin, görüntünün bütününü etkilemeden, ayrı düzlemler üzerine yerleştirilip düzeltilebilmesine imkân veren bir yöntemdir", 
+            C: "Renk tabanlı hızlı seçim aracıdır", 
+            D: "Seçili alanı verilen değer oranında genişletir" 
+        },
+        correct: "B",
+        exp: "Katmanlar (Layers), tasarımların bağımsız asetat kağıtları gibi üst üste binerek birbirine zarar vermeden düzenlenmesini sağlar."
+    },
+    {
+        id: 42,
+        q: "Photoshop'da 'Clone Stamp Tool' aracının görevi nedir?",
+        options: { 
+            A: "Seçili olan bölgeyi başka aynı resim üzerinde başka bir yere klonlamaya yarar.", 
+            B: "Seçili bölgeyi kopyalayıp başka yere yapıştırmaya yarar", 
+            C: "Resme ışık vermeye yarar", 
+            D: "Resimdeki katmanları silmeye yarar" 
+        },
+        correct: "B",
+        exp: "Cevap anahtarında 'B' olarak işaretlenmiş olup, dokuyu kopyalayıp hedeflenen başka bir koordinata aktarma işlevini tanımlar."
+    },
+    {
+        id: 43,
+        q: "Aşağıdakilerden hangisi Arka plan Temizleme metodu değildir?",
+        options: { A: "Pen Tool", B: "Extract", C: "Color Range", D: "Gradient Tool" },
+        correct: "D",
+        exp: "Gradient Tool boyama ve geçiş aracıdır, arka planı temizlemek veya pikselleri silip ayıklamak için doğrudan kullanılmaz."
+    },
+    {
+        id: 44,
+        q: "Aşağıdakilerden hangisi kontrast farkı çok olan kenarlarda, kenarlara yapışarak kolayca seçmeyi sağlar?",
+        options: { A: "Magic Wand Tool", B: "Magnetic Lasso Tool", C: "Clone Stamp Tool", D: "Healing Brush Tool" },
+        correct: "B",
+        exp: "Magnetic Lasso Tool (Manyetik Kement), renk ve kontrast sınırlarını mıknatıs gibi algılayarak nesne kenarlarına kendiliğinden yapışır."
+    },
+    {
+        id: 45,
+        q: "Katmanlar (Layers) panelinin altında yer alan simgelerin (soldan sağa) görevleri nelerdir?",
+        options: { 
+            A: "Birleştir - Katman stili ekle - Katman maskesi ekle - Dolgu - Grup oluştur - Yeni katman - Katmanı sil", 
+            B: "Katman stili ekle - Birleştir - Katman maskesi ekle - Dolgu - Grup oluştur - Yeni katman - Katmanı sil", 
+            C: "Dolgu - Katman stili ekle - Katman maskesi ekle - Birleştir - Grup oluştur - Yeni katman - Katmanı sil", 
+            D: "Birleştir - Katman maskesi - Katman stili ekle - Dolgu - Grup oluştur - Yeni katman - Katmanı sil" 
+        },
+        correct: "A",
+        exp: "Katman panelinin tabanındaki buton dizilimi standart Adobe hiyerarşisinde şıkları karşılamaktadır. (Cevap anahtarına göre: A)"
+    },
+    {
+        id: 46,
+        q: "Toplamsal veya eklemeli olarak anılan renk modeli aşağıdakilerden hangisidir?",
+        options: { 
+            A: "Kırmızı-Yeşil ve Mavi'den oluşan CMYK", 
+            B: "Cam göbeği-Macenta-Sarı ve Siyahtan oluşan CMYK", 
+            C: "Kırmızı-Yeşil ve Mavi'den oluşan RGB", 
+            D: "Cam göbeği-Macenta-Sarı ve Siyahtan oluşan RGB" 
+        },
+        correct: "C",
+        exp: "RGB (Red, Green, Blue) ışık tabanlı bir modeldir ve renklerin birleşimi beyazı oluşturduğundan 'toplamsal/eklemeli' renk uzayı denir."
+    },
+    {
+        id: 47,
+        q: "Bir fotoğrafta gökyüzünü hızlıca seçmek istiyorsunuz. Kenarları algılayarak benzer alanları otomatik seçen araç aşağıdakilerden hangisidir?",
+        options: { A: "Kırpma Aracı (Crop Tool)", B: "Hızlı Seçim Aracı (Quick Selection Tool)", C: "Fırça Aracı (Brush Tool)", D: "Damga/Klonlama Aracı (Clone Stamp Tool)" },
+        correct: "B",
+        exp: "Quick Selection Tool, fırça ile dokunulan alandaki renk sınırlarını akıllıca analiz edip hızlıca seçime dahil eder."
+    },
+    {
+        id: 48,
+        q: "Magic Wand Tool (Sihirli Değnek Aracı) kullanılırken hangi değer artırılırsa daha fazla renk tonu seçime dahil edilir?",
+        options: { A: "Opaklık (Opacity)", B: "Akış (Flow)", C: "Tolerans (Tolerance)", D: "Yumuşatma (Feather)" },
+        correct: "C",
+        exp: "Tolerance (Tolerans) değeri yükseltildiğinde, sihirli değnek seçtiğiniz renge daha uzak/farklı tonları da kabul ederek seçimi genişletir."
+    },
+    {
+        id: 49,
+        q: "Brush Tool ile çalışırken fırçanın sertliğini (Hardness) %100 yapmak neyi sağlar?",
+        options: { A: "Fırça rengini değiştirir.", B: "Kenarları daha keskin hale getirir.", C: "Fırça boyutunu küçültür.", D: "Katmanı kilitler." },
+        correct: "B",
+        exp: "Hardness değeri %100 olduğunda fırça kenarlarındaki fluluk yok olur ve katı, net, keskin hatlara sahip bir çizim elde edilir."
+    },
+    {
+        id: 50,
+        q: "Aşağıdakilerden hangisi bir görüntüdeki kusurları başka bir bölgeden örnek alarak düzeltmek için kullanılır?",
+        options: { A: "Paint Bucket Tool", B: "Gradient Tool", C: "Clone Stamp Tool", D: "Dodge Tool" },
+        correct: "C",
+        exp: "Clone Stamp Tool (Klon Damgası), temiz bir yüzeyden doku örneği alıp kusurlu bölgenin üzerine basarak kapatmayı sağlar."
+    },
+    {
+        id: 51,
+        q: "Bir fotoğrafta arka plan ile nesne arasında belirgin renk farkı varsa, nesneyi hızlıca seçmek için en uygun araç hangisidir?",
+        options: { A: "Fırça Aracı (Brush Tool)", B: "Sihirli Değnek Aracı (Magic Wand Tool)", C: "Damga/Klonlama Aracı (Clone Stamp Tool)", D: "Kırpma Aracı (Crop Tool)" },
+        correct: "B",
+        exp: "Arka plan tek bir düz renk veya bariz bir tondan oluşuyorsa, Magic Wand Tool o alana tek tıkla vurarak nesneyi hızla ayırabilir."
+    },
+    {
+        id: 52,
+        q: "Kopyalama Damgası Aracı (Clone Stamp Tool) ile örnek almak için hangi tuş kullanılır?",
+        options: { A: "Shift", B: "Ctrl", C: "Alt", D: "Esc" },
+        correct: "C",
+        exp: "Klonlama kaynağını belirlemek amacıyla klavyeden ALT tuşuna basılı tutularak fareyle bir kez tıklanması gerekir."
+    },
+    {
+        id: 53,
+        q: "Bir fotoğraftaki elektrik direğini kaldırmak ve çevredeki doku ile doldurmak için en uygun araç hangisidir?",
+        options: { A: "Yama Aracı (Patch Tool)", B: "Döndürme Aracı (Rotate Tool)", C: "Yakınlaştırma Aracı (Zoom Tool)", D: "Kırpma Aracı (Crop Tool)" },
+        correct: "A",
+        exp: "Patch Tool (Yama Aracı), seçilen kusurlu cismi temiz dokulu bir yere sürükleyerek arka planla uyumlu şekilde yok etmeye yarar."
+    },
+    {
+        id: 54,
+        q: "Bir alanı tek renk ile doldurmak için kullanılan araç hangisidir?",
+        options: { A: "Boya Kovası Aracı (Paint Bucket Tool)", B: "Silgi Aracı (Eraser Tool)", C: "Kement Aracı (Lasso Tool)", D: "Kalem Aracı (Pen Tool)" },
+        correct: "A",
+        exp: "Paint Bucket Tool (Boya Kovası), seçili olan ya da benzer renkteki kapalı bir havzayı tek tıkla ön plan rengine boyar."
+    },
+    {
+        id: 55,
+        q: "Yama Aracı (Patch Tool) hangi amaçla kullanılır?",
+        options: { A: "Renk değiştirmek", B: "Seçilen alanı başka bir alanın dokusuyla onarmak", C: "Katman oluşturmak", D: "Yazı yazmak" },
+        correct: "B",
+        exp: "Yama aracının temel görevi; bir dokuyu alıp başka bir doku sınırının üzerine yedirerek onarım (healing) yapmaktır."
+    },
+    {
+        id: 56,
+        q: "Bir seçim alanını belirli bir renk veya desen ile doldurmak için kullanılan komut hangisidir?",
+        options: { A: "Free Transform (Serbest Dönüştürme)", B: "Fill (Doldur)", C: "Warp (Çarpıt)", D: "Liquify (Sıvılaştır)" },
+        correct: "B",
+        exp: "Düzenle (Edit) menüsü altında yer alan 'Fill' komutu seçimi doğrudan renk, arka plan rengi veya desenle doldurur."
+    },
+    {
+        id: 57,
+        q: "Fill (Doldur) penceresini açmak için kullanılan kısayol aşağıdakilerden hangisidir?",
+        options: { A: "Ctrl + T", B: "Ctrl + D", C: "Ctrl + J", D: "Shift + F5" },
+        correct: "D",
+        exp: "Shift + F5 tuş kombinasyonu, seçili alanda hızlıca 'Fill' (Doldurma) iletişim kutusunu tetikler."
+    },
+    {
+        id: 58,
+        q: "Quick Selection Tool (Hızlı Seçim Aracı) ile seçim yaparken seçime yeni alanlar eklemek için hangi tuş kullanılır?",
+        options: { A: "Shift", B: "Alt", C: "Esc", D: "Tab" },
+        correct: "A",
+        exp: "Seçim araçlarında genel kural olarak 'Shift' tuşu mevcut seçime ekleme (+) modunu aktif hale getirir."
+    },
+    {
+        id: 59,
+        q: "Quick Selection Tool (Hızlı Seçim Aracı) ile oluşturulan seçimden alan çıkarmak için hangi tuş kullanılır?",
+        options: { A: "Ctrl", B: "Alt", C: "Shift", D: "Enter" },
+        correct: "B",
+        exp: "Seçim alanından pikselleri eksiltmek/çıkarmak (-) için 'ALT' tuşuna basılı tutularak tarama yapılır."
+    },
+    {
+        id: 60,
+        q: "Patch Tool'un temel amacı aşağıdakilerden hangisidir?",
+        options: { A: "Resmi döndürmek", B: "Seçilen bölgeyi başka bir bölgenin dokusuyla onarmak", C: "Yazı eklemek", D: "Katman oluşturmak" },
+        correct: "B",
+        exp: "Patch Tool (Yama Aracı), problemli piksellerin üstünü sağlıklı bir yüzeyden taşınan dokuyla kaplayıp iyileştirir."
+    },
+    {
+        id: 61,
+        q: "Bir kullanıcı portre fotoğrafındaki cilt kusurlarını gidermek istemektedir. İlk tercih edilmesi gereken araç aşağıdakilerden hangisidir?",
+        options: { A: "Paint Bucket Tool (Boya Kovası Aracı)", B: "Clone Stamp Tool (Kopyalama Damgası Aracı)", C: "Gradient Tool (Degrade Aracı)", D: "Slice Tool (Dilimleme Aracı)" },
+        correct: "B",
+        exp: "Cilt lekeleri, sivilceler ve yara izlerinin rötuşlanmasında Clone Stamp Tool (veya Spot Healing) ilk öncelikli araçtır. (Cevap anahtarına göre: B)"
+    },
+    {
+        id: 62,
+        q: "Brush Tool (Fırça Aracı) ile ilgili aşağıdakilerden hangisi yanlıştır?",
+        options: { A: "Sertlik ayarı yapılabilir.", B: "Boyut ayarı yapılabilir.", C: "Opaklık ayarı yapılabilir.", D: "Katmanları otomatik birleştirir." },
+        correct: "D",
+        exp: "Fırça aracı sadece aktif olan katmana boya sürer; katmanları kendi kendine birleştirme gibi bir otomasyon özelliği yoktur."
+    },
+    {
+        id: 63,
+        q: "Aşağıdaki araçlardan hangisi görüntü üzerindeki pikselleri başka bir bölgeden kopyalayarak çalışır?",
+        options: { A: "Patch Tool (Yama Aracı)", B: "Clone Stamp Tool (Kopyalama Damgası Aracı)", C: "Brush Tool (Fırça Aracı)", D: "Paint Bucket Tool (Boya Kovası Aracı)" },
+        correct: "B",
+        exp: "Clone Stamp Tool, tamamen başka bir koordinattaki piksellerin klonunu kopyalayarak fırça yardımıyla yeni hedefe basar."
+    },
+    {
+        id: 64,
+        q: "Bir kullanıcı beyaz arka plan üzerindeki gri tonlara sahip bir nesneyi seçmek istemektedir. Magic Wand Tool (Sihirli Değnek Aracı) ile istediği sonucu alamamaktadır. Bunun temel nedeni aşağıdakilerden hangisi olabilir?",
+        options: { 
+            A: "Magic Wand Tool yalnızca RGB modunda çalışır.", 
+            B: "Magic Wand Tool yalnızca katman maskelerinde çalışır.", 
+            C: "Nesne ile arka plan arasında yeterli renk farkı bulunmamaktadır.", 
+            D: "Arka plan kilitli olduğu için seçim yapılamaz." 
+        },
+        correct: "C",
+        exp: "Magic Wand renk benzerliğine göre seçtiğinden, nesne rengi ile arka plan rengi birbirine çok yakınsa ayrım yapamaz ve her yeri seçer."
+    },
+    {
+        id: 65,
+        q: "Bir Photoshop dosyasında 20 katman bulunmaktadır. Tasarımcı sadece belirli bir katmanda çalışmak istemektedir. Yanlışlıkla diğer katmanların etkilenmemesi için en uygun işlem hangisidir?",
+        options: { A: "Katmanı kilitlemek (Lock Layer)", B: "Dosyayı kapatmak", C: "Görüntüyü rasterize etmek", D: "Katmanları birleştirmek" },
+        correct: "A",
+        exp: "Diğer katmanları veya üzerinde çalışılmayan önemli katmanları asma kilit (Lock) simgesiyle kilitlemek hatalı düzenlemelerin önüne geçer."
+    },
+    {
+        id: 66,
+        q: "Aşağıdakilerden hangisi Photoshop'ta çözünürlük (Resolution) artırıldığında her zaman doğru değildir?",
+        options: { 
+            A: "Dosya boyutu genellikle artar.", 
+            B: "Baskı kalitesi artabilir.", 
+            C: "Daha fazla piksel bilgisi oluşur.", 
+            D: "Mevcut düşük kaliteli bir görüntü sihirli şekilde netleşir." 
+        },
+        correct: "D",
+        exp: "Düşük çözünürlüklü ve piksellenmiş bulanık bir görselin çözünürlük değerini yapay olarak artırmak onu sihirli bir şekilde keskinleştirip detaylandırmaz."
+    }
+];
+
+const textQuestions = [
+    {
+        id: 67,
+        q: "Fotoğraf manipülasyonu (fotomontaj) ne anlama gelmektedir?",
+        ans: "Görsel veri niteliğinde olan, özellikle fotoğraflar üzerinde yapılan ve düzeltme – düzenleme – değiştirme yoluyla yeni ürünlerin elde edilebilmesine de imkân veren işlemler için kullanabileceğimiz genel bir kavramdır."
+    },
+    {
+        id: 68,
+        q: "Adobe Photoshop genel çalışma alanında hangi bileşenler bulunmaktadır?",
+        ans: "Genel çalışma alanında bulunun bileşenler şu şekilde sıralanabilir:<br>• Application bar (uygulama çubuğu)<br>• Control Panel (Kontrol Paneli)<br>• Tools (Araçlar)<br>• Document Window (Doküman Penceresi)<br>• Panels (Paneller)"
+    },
+    {
+        id: 69,
+        q: "Adobe Photoshop programı ortamında bir görsel üzerinde düzeltmeler yapılırken kullanılan tools (araçlar) bileşeninde bulunan araçlar hangileridir?",
+        ans: "Söz konusu Tools (paneli) bileşenleri şu şekilde sıralanabilir:<br>• Move Tool (Taşıma Aracı), Rectangular Marquee Tool (Dikdörtgen Seçim Aracı), Lasso Tool (Kement Aracı), Quick Selection Tool (Hızlı Seçim Aracı), Crop Tool (Kesme Aracı), Eyedroper Tool (Damlalık Aracı), Spot Healing Brush (Nokta Düzeltme Aracı), Brush Tool (Fırça Aracı), Clone Stamp Tool (Klon Damga Aracı), History Brush Tool (Tarih Fırça Aracı), Eraser Tool (Silgi Aracı), Gradient Tool (Değişken Renk Aracı), Blur Tool (Bulanıklaştırma Aracı), Dodge Tool (Soldurma Aracı), Pen Tool (Tükenmez Kalem Aracı), Horizontal Type Tool (Yatay Yazı Yazma Aracı), Path Selection Tool (Yol Seçim Aracı), Rectangle Tool (Dikdörtgen Aracı), Hand Tool (El Aracı), Zoom Tool (Büyütme Aracı)."
+    },
+    {
+        id: 70,
+        q: "Adobe Photoshop programı ne amaçlarla kullanılmaktadır ve dosya formatı nedir?",
+        ans: "Adobe Photoshop programı sayısal fotoğraf işleme ve fotoğraf manipülasyon – fotomontaj çalışmalarında sıklıkla kullanılır. Resim çizme – tasarlama çalışmalarında da etkindir. Photoshop varsayılan olarak neredeyse bütün resim dosyaları türlerini desteklemekle birlikte, kendi ana dosya uzantısı olan .PSD ve .PSB uzantıları üzerinden çalışmaktadır."
+    }
+];
+
+const quizContainer = document.getElementById('quiz');
+
+// Çoktan seçmeli soruları render et
+quizData.forEach((item) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `qcard-${item.id}`;
+
+    let optionsHTML = '';
+    for (const [key, value] of Object.entries(item.options)) {
+        optionsHTML += `
+            <label class="option-label">
+                <input type="radio" name="q${item.id}" value="${key}" onclick="checkAnswer(${item.id}, '${key}')">
+                <strong>${key})</strong> ${value}
+            </label>
+        `;
+    }
+
+    card.innerHTML = `
+        <div class="question-text">${item.id}) ${item.q}</div>
+        <div class="options-container" id="options-${item.id}">
+            ${optionsHTML}
+        </div>
+        <div class="feedback" id="feedback-${item.id}"></div>
+    `;
+    quizContainer.appendChild(card);
+});
+
+// Klasik açık uçlu soruları render et
+textQuestions.forEach((item) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    
+    card.innerHTML = `
+        <div class="question-text">${item.id}) ${item.q}</div>
+        <button class="text-answer-btn" onclick="toggleAnswer(${item.id})">Cevabı Gör / Gizle</button>
+        <div class="text-answer-content" id="text-ans-${item.id}">
+            <strong>Resmi Cevap:</strong><br>${item.ans}
+        </div>
+    `;
+    quizContainer.appendChild(card);
+});
+
+// Cevap kontrol fonksiyonu
+function checkAnswer(qId, selectedOpt) {
+    const question = quizData.find(m => m.id === qId);
+    const feedbackDiv = document.getElementById(`feedback-${qId}`);
+    const optionsDiv = document.getElementById(`options-${qId}`);
+
+    // Şıkları kilitle (Tekrar tıklanamasın)
+    optionsDiv.classList.add('disabled');
+
+    if (selectedOpt === question.correct) {
+        feedbackDiv.innerHTML = `Doğru! <div class="explanation"><b>Açıklama:</b> ${question.exp}</div>`;
+        feedbackDiv.className = 'feedback correct-feedback';
+    } else {
+        feedbackDiv.innerHTML = `Yanlış! Doğru Cevap: ${question.correct} <div class="explanation"><b>Açıklama:</b> ${question.exp}</div>`;
+        feedbackDiv.className = 'feedback wrong-feedback';
+    }
+    feedbackDiv.style.display = 'block';
+}
+
+// Klasik soru göster/gizle fonksiyonu
+function toggleAnswer(id) {
+    const ansDiv = document.getElementById(`text-ans-${id}`);
+    if (ansDiv.style.display === 'block') {
+        ansDiv.style.display = 'none';
+    } else {
+        ansDiv.style.display = 'block';
+    }
+}
+</script>
+
+</body>
+</html>
